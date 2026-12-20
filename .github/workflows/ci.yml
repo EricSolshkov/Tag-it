@@ -1,0 +1,131 @@
+name: Tag-it CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-it-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  server:
+    name: Server
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+      - run: python -m pip install -r server/requirements.txt
+      - run: python -X utf8 -m unittest discover -s tests -v
+      - run: python scripts/package.py server
+      - name: Check the launcher in the extracted server package
+        run: |
+          Expand-Archive dist/Tag-it-server.zip -DestinationPath unpacked
+          python -X utf8 unpacked/server/launch.py --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: server
+          path: dist/Tag-it-server.zip
+          if-no-files-found: error
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Verify the PWA, offline drafts and recovery
+        run: |
+          for file in web/*.js; do node --check "$file"; done
+          node --test tests/web-*.test.cjs
+      - run: python scripts/package.py web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: web
+          path: dist/Tag-it-web.zip
+          if-no-files-found: error
+
+  apk:
+    name: Android APK
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Build and verify with an ephemeral CI key
+        if: github.event_name != 'push' || github.ref_type != 'tag'
+        run: |
+          ./android/build.ps1 -CI
+          Rename-Item -LiteralPath android/Tag-it.apk -NewName Tag-it-test.apk
+      - name: Match the release tag to the Android version
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          [xml]$manifest = Get-Content -Raw -LiteralPath android/AndroidManifest.xml
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or
+              $env:GITHUB_REF_NAME -cne "v$($manifest.manifest.versionName)") {
+            throw 'Expected vX.Y.Z matching android:versionName.'
+          }
+      - name: Build and verify with the release key
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          TAGIT_KEYSTORE_BASE64: ${{ secrets.TAGIT_KEYSTORE_BASE64 }}
+          TAGIT_KEYSTORE_PASSWORD: ${{ secrets.TAGIT_KEYSTORE_PASSWORD }}
+        run: ./android/build.ps1 -Release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: apk
+          path: android/Tag-it*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [server, web, apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Publish all three packages and SHA-256 checksums
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Tag-it-server.zip Tag-it-web.zip Tag-it.apk > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes --title "Tag-it $GITHUB_REF_NAME" \
+            Tag-it-server.zip Tag-it-web.zip Tag-it.apk SHA256SUMS

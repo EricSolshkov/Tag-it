@@ -1,0 +1,44 @@
+# Private collection, generated pairing files and local configuration
+/data/
+/vendor/
+*.local.bat
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-*
+*.key
+Pair-Tag-it.html
+*.log
+*.tmp
+
+# Android packages, signing material and tool caches
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.dpapi
+*.b64
+local.properties
+.gradle/
+build/
+dist/
+
+# Local environments
+*.whl
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

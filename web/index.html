@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ed">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Tag-it · 灵感收藏</title>
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <script src="/app.js" defer></script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/drafts.js"></script>
+</head>
+<body>
+<svg width="0" height="0" xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+ <symbol id="i-pc" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M7 21h10m-5-4v4"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 18v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2M12 16V3m-6 6 6-6 6 6"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1L21 7c1-1-3-5-4-4L5 15z"/></symbol>
+ <symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+ <symbol id="i-files" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M6 3h12M3 15h5l1 2h6l1-2h5"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H3m7 7-7-7 7-7"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6m12-4A9 9 0 0 0 4 8m16 8a9 9 0 0 1-17-2"/></symbol>
+ <symbol id="i-folders" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zM3 10h18"/></symbol>
+</svg>
+<header>
+  <div class="head-in">
+    <button type="button" class="brand" data-page="capture" aria-label="Tag-it 首页"><img src="/icon-192.png" alt="" width="37" height="37">Tag-it</button>
+    <nav aria-label="收藏管理">
+      <button data-page="capture" aria-current="page"><svg><use href="#i-add"/></svg>收图</button>
+      <button data-page="local">草稿<span id="count">0</span></button>
+      <button data-page="remote">已上传</button>
+    </nav>
+    <button id="pair" title="管理本机连接"><svg><use href="#i-pc"/></svg><span id="connection">连接电脑</span><i id="health"></i></button>
+  </div>
+</header>
+<main>
+  <p id="message" hidden role="status"></p>
+  <section id="capture">
+    <div class="title">
+      <div><p class="eyebrow">COLLECT</p>
+      <h1>收下这份<span>灵感<svg viewBox="0 0 120 13" aria-hidden="true"><path d="M4 9Q60-1 116 5M34 11Q72 5 98 9"/></svg></span></h1></div>
+      <button id="blank" class="plain" hidden><svg><use href="#i-add"/></svg>另存一张</button>
+    </div>
+    <div class="editor panel">
+      <div class="photo">
+        <input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp">
+        <button id="drop" class="drop">
+          <svg class="print" viewBox="0 0 266 168" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(-12 128 80)">
+              <rect x="48" y="30" width="146" height="108" rx="7" fill="#1a2031" opacity=".12"/>
+              <rect x="46" y="26" width="146" height="108" rx="7" fill="#ffbf86" stroke="#222a3b" stroke-width="2.5"/>
+              <path d="m47 48 142 1m-142 12h142M48 73h141M48 85h141M48 97h141M48 109h141M48 121h141" stroke="#b86650" stroke-width="1.2" opacity=".45"/>
+            </g>
+            <g transform="rotate(7 135 88)">
+              <rect x="69" y="30" width="147" height="117" rx="7" fill="#172848" opacity=".13"/>
+              <rect x="66" y="26" width="147" height="117" rx="7" fill="#fffdf4" stroke="#222a3b" stroke-width="2.7"/>
+              <path d="M76 36h127v85H76z" fill="#afc8ff"/>
+              <circle cx="166" cy="62" r="15" fill="#fffcef"/>
+              <path d="M76 88q33-30 62-6l25 16q17-15 40-18v41H76z" fill="#2451ea"/>
+              <path d="M76 102q27-1 44 4 22-24 38-22t45 17v20H76z" fill="#172f85"/>
+              <path d="M76 108q14-4 36 0t38 1q23-12 53-10v22H76z" fill="#4e74f6"/>
+              <path d="m114 18 5 2 5-3 5 3 6-2 5 2 5-3 6 3 5-2 5 1 1 19-5-1-5 2-5-2-5 3-6-2-5 2-6-2-5 3-5-2z" fill="#ffda77" opacity=".89"/>
+            </g>
+            <path d="M27 25q0 16-16 17 16 2 16 17 3-15 16-17-14-2-16-17z" fill="#ffd367" stroke="#202737" stroke-width="2"/>
+            <path d="M219 24l7-11m2 20 14-4m-6 16 9 5" fill="none" stroke="#204fec" stroke-linecap="round" stroke-width="3"/>
+            <circle cx="204" cy="123" r="26" fill="#244de8" stroke="#fffdf4" stroke-width="4"/>
+            <path d="M194 123h20m-10-10v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <strong>选择一张图片</strong>
+          <span class="drop-help">拖到这里，或粘贴剪贴板中的图片</span>
+          <small>JPG · PNG · WEBP · BMP　≤ 16 MB</small>
+        </button>
+        <div id="preview" class="preview" hidden>
+          <button id="enlarge" aria-label="放大图片"><img id="photo" alt="当前选择的图片"></button>
+          <button class="change" id="change"><svg><use href="#i-photo"/></svg>更换图片</button>
+        </div>
+      </div>
+      <div class="editor-side">
+        <label for="note"><svg><use href="#i-note"/></svg>喜欢它哪里？<small>选填</small></label>
+        <div class="paper"><textarea id="note" maxlength="2000" placeholder="比如，发梢的铅笔线很轻，阳光下的影子有一点蓝……" rows="5"></textarea><small id="length">0 / 2000</small></div>
+        <div class="action-area">
+          <p id="saved" aria-live="polite">图和笔记先存到这台设备，点上传才会发送。</p>
+          <div class="actions">
+            <button id="keep" class="secondary"><svg><use href="#i-files"/></svg>存草稿</button>
+            <button id="upload" class="primary"><svg><use href="#i-send"/></svg><span id="upload-label">上传并打标</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="under"><span id="offline-hint"></span><button id="install" class="plain" hidden>安装 Tag-it</button></div>
+  </section>
+  <section id="list" hidden>
+    <div class="title"><div><p id="list-code" class="eyebrow"></p><h1 id="list-title"></h1></div>
+    <button id="reload" class="plain"><svg><use href="#i-refresh"/></svg>刷新</button></div>
+    <p id="list-help"></p>
+    <div id="grid"></div>
+    <div id="empty" class="panel" hidden><svg><use href="#i-folders"/></svg><b id="empty-text"></b><button class="primary" id="empty-action"></button></div>
+  </section>
+  <section id="result" hidden>
+    <div class="title">
+      <div><p class="eyebrow">TAGS</p><h1 id="result-title">正在打标</h1></div>
+      <button id="return" class="plain"><svg><use href="#i-back"/></svg>返回</button>
+    </div>
+    <div class="viewer panel">
+      <div class="figure"><button id="open-view" aria-label="放大作品"><img id="result-image" alt="收藏的作品"></button>
+        <div id="my-note"><h2>喜欢的地方</h2><p id="remark"></p></div>
+      </div>
+      <div class="readout">
+        <div id="wait" role="status"><span id="spin"></span><b id="progress"></b><p id="detail"></p></div>
+        <div id="analysis" hidden>
+          <h2>画面内容</h2><div id="words"></div>
+          <h2>视觉标签</h2><dl id="features"></dl>
+          <div id="evidence"><h2>判断依据</h2><p id="explain"></p></div>
+          <p id="flags"></p>
+        </div>
+        <div class="actions">
+          <button id="retry" class="secondary">重新查询</button>
+          <button id="more" class="primary"><svg><use href="#i-add"/></svg>再收一张</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="settings">
+  <div class="dialog-head"><h2>连接到自己的电脑</h2><button data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+  <p>在电脑上打开 Tag-it 启动窗口提示的配对文件，扫码或粘贴连接密钥。密钥仅保存在当前浏览器中，请只发给自己。</p>
+  <form id="form">
+    <label for="key">连接密钥</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="1024" placeholder="粘贴密钥">
+    <small id="pair-help" role="status"></small>
+    <button class="primary" id="confirm">保存连接</button>
+  </form>
+  <div class="actions" id="manage"><button id="copy" class="plain">复制连接密钥</button><button id="forget">解除本机配对</button></div>
+  <p class="fine">解除配对会清除这个浏览器的密钥，保留本地草稿。</p>
+</dialog>
+<dialog id="lightbox"><button data-close aria-label="关闭大图"><svg><use href="#i-close"/></svg></button><img id="large" alt="放大预览"></dialog>
+<dialog id="discard">
+  <div class="dialog-head"><h2>删除这份草稿？</h2></div><p>只会移除此浏览器中的图和笔记，无法撤回。</p>
+  <div class="actions"><button data-close class="secondary">取消</button><button id="delete" class="primary">删除草稿</button></div>
+</dialog>
+<noscript>Tag-it 需要 JavaScript 以保存本地草稿。</noscript>
+</body></html>
