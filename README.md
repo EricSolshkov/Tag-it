@@ -26,7 +26,7 @@ python -m venv .venv
 ## 网页与 Android
 
 - **网页**支持离线草稿。在自己的 HTTPS 站点完成首次加载后，可安装到主屏幕。通过其他应用分享图片到网页需要浏览器支持系统分享入口。
-- **Android 8.0+** 可从 [Releases](https://github.com/EricSolshkov/Tag-it/releases) 下载已发布的 APK，也可以[自行构建](android/README.md)。粘贴完整配对链接后，在应用内选图，或从其他应用分享一张图片。
+- **Android 8.0+** 可从 [Actions](https://github.com/EricSolshkov/Tag-it/actions/workflows/ci.yml) 中成功的 `main` 构建下载 `apk` 产物，也可以[自行构建](android/README.md)。粘贴完整配对链接后，在应用内选图，或从其他应用分享一张图片。
 - **上传限制**为单张 JPG、PNG、WebP 或 BMP，最多 16 MiB、3600 万像素，长边不超过 20000 像素，笔记不超过 2000 字。Android 会尝试转换部分其他格式或超限图片。动图只分析第一帧。
 
 原图可能包含 EXIF。网页草稿依赖 IndexedDB，清除站点数据或设备回收存储可能丢失草稿。Android 卸载后会清除本机记录。客户端删除不会移除电脑中的原图。**不要分享 `data/`、配对页、二维码或连接密钥。**
@@ -40,9 +40,9 @@ python -m venv .venv
 | [android/](android/) | Java 客户端、构建与签名工具 |
 | [tests/](tests/) | 服务端接口、打包、网页状态与 PWA 测试 |
 | [scripts/](scripts/) | 生成服务端和网页 ZIP |
-| [.github/workflows/](.github/workflows/) | 三端验证与按标签发布 |
+| [.github/workflows/](.github/workflows/) | 三端验证与个人更新包 |
 
-Pull Request、推送 `main` 和手动运行都会构建三个测试产物。推送匹配 Android 版本的 `vX.Y.Z` 标签时，三端全部通过后发布正式包及 SHA-256 校验清单。详见 [CI/CD 与签名配置](docs/releasing.md)。
+推送 `main` 或在 `main` 手动运行工作流时，CI 生成固定签名的开发版 APK、版本清单和 SHA-256 校验文件。PR 使用临时签名。所有产物只存放在 Actions 中，当前不创建 GitHub Release。详见 [CI 与签名配置](docs/releasing.md)。
 
 ## 许可
 

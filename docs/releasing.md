@@ -1,18 +1,35 @@
-# CI/CD 与发布
+# 个人开发版与 CI 产物
 
-[GitHub Actions 工作流](../.github/workflows/ci.yml)并行构建三端。Pull Request、推送 `main` 和 `workflow_dispatch` 只生成测试产物。手动选择标签运行也只做验证。三端均通过且触发事件为推送版本标签时，发布任务才有仓库写入权限。
+[工作流](../.github/workflows/ci.yml)仅上传 GitHub Actions 产物，仓库权限为只读。推送标签不会触发构建或创建 GitHub Release。使用开发版时需自行下载安装，当前没有接入手机检查更新或服务端分发。
 
-| 任务 | 验证范围 | 产物 |
+| 触发条件 | Android 构建 | 产物 |
 | --- | --- | --- |
-| Server | Windows、Python 3.13，接口、收图队列、配对、静态路由、解压后启动器 | `Tag-it-server.zip`，含配套网页和服务端说明 |
-| Web | Node.js 24，语法、草稿、重试、PWA 缓存、分享入口 | `Tag-it-web.zip`，根目录为网页文件 |
-| Android APK | Windows、JDK 17，JVM 同步与配对、multipart、打包和 v2/v3 签名 | 测试包 `Tag-it-test.apk` 或正式包 `Tag-it.apk` |
+| 推送 `main`，或手动选择 `main` | 使用 `android-personal` 环境签名，验证应用身份和版本 | `apk` |
+| Pull Request，或手动选择其他分支或标签 | 一次性测试密钥，不使用签名环境 | `apk-test` |
 
-CI 不连接私人服务、模型或手机。网页测试使用模拟浏览器环境。APK 测试使用 JVM 和打包工具，没有启动 Android 模拟器。测试包每次更换签名，请勿用它覆盖装有草稿的正式版本。
+每次运行还会独立测试服务端和网页，生成 `server` 与 `web` 两个 ZIP 产物。服务端包已包含配套网页。测试使用隔离数据库、模拟的打标器、浏览器及 JVM 网络请求，不连接私人服务或手机。
+
+## 下载与核对
+
+1. 登录 GitHub，打开 [Actions](https://github.com/EricSolshkov/Tag-it/actions/workflows/ci.yml)，选取 `main` 上最新成功的构建。下载并解压 `apk`。公开仓库中具有读取权限的已登录用户也能下载未过期的产物。
+2. 核对 `latest.json` 中的 `package`、`channel`、`versionCode`、`versionName` 和完整 `commit`。`file` 指向同目录的 `Tag-it.apk`，`sha256` 是 APK 文件摘要，`certificateSha256` 是签名证书摘要。
+3. `SHA256SUMS` 列出 APK 和版本清单的 SHA-256。可在解压目录运行 `Get-FileHash Tag-it.apk,latest.json -Algorithm SHA256` 比对。使用 Android SDK 的 `apksigner verify --print-certs Tag-it.apk` 检查签名，确认签名证书与原安装包一致。
+4. 只用版本号更高且证书匹配的 `app.tagit` 更新当前安装。`apk-test` 中的 `Tag-it-test.apk` 每次更换签名。卸载会丢失草稿，遇到签名冲突时先核对来源和旧版证书。
+
+## 版本与签名
+
+[更新包脚本](../android/tools/update.ps1)以工作流运行序号 N 生成 `versionCode = 1000 + N` 和 `versionName = <清单基础版本>-dev.N`。aapt2 仅在构建时覆盖版本，保留源码中的 [AndroidManifest.xml](../android/AndroidManifest.xml)。重新运行同一次构建沿用相同序号。需要更高版本号时应在 `main` 新建一次手动运行。将来迁移工作流或恢复正式发布时，确保新版本号高于已安装的个人开发版。
+
+在仓库 **Settings → Environments** 下创建 `android-personal`，将部署规则限定为类型 `branch`、名称 `main`。在该环境设置以下 Secrets。
+
+- `TAGIT_KEYSTORE_BASE64` 为原 PKCS#12 密钥库的单行 Base64，私钥别名为 `tag-it`。
+- `TAGIT_KEYSTORE_PASSWORD` 为密钥库与私钥共用的口令。Windows 的 DPAPI 密文只能在原本机账户下使用。
+
+工作流中的 `CertificateSha256` 是公开证书指纹。缺少密钥、证书指纹不符、签名无效或 APK 内版本不符时，任务失败并停止上传。不要在日志或产物中包含密钥、DPAPI 文件或令牌。合并到 `main` 前应检查工作流和签名脚本的改动。
 
 ## 本地验证
 
-在仓库根目录使用 PowerShell，先按[服务端说明](../server/README.md)安装依赖，再准备 Node.js 24、JDK 17 和 PATH 中的 Python。
+在仓库根目录使用 PowerShell，按[服务端说明](../server/README.md)安装依赖，再准备 Node.js 24、JDK 17 和 PATH 中的 Python。
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
@@ -22,13 +39,4 @@ python scripts/package.py web
 .\android\build.ps1 -CI
 ```
 
-两个 ZIP 输出到 `dist/`。打包脚本只读取列出的文件，会根据网页内容更新离线缓存版本。Android 脚本写入 `android/Tag-it.apk`，会覆盖该路径下的旧包。需要保留旧包时先另存。
-
-## 正式发布
-
-1. 在仓库的 **Settings → Secrets and variables → Actions** 添加 `TAGIT_KEYSTORE_BASE64` 和 `TAGIT_KEYSTORE_PASSWORD`。两者分别是 PKCS#12 密钥库的单行 Base64 和口令，私钥别名为 `tag-it`。已有用户需要覆盖安装时，必须沿用原签名。详见 [Android 签名说明](../android/README.md)。不要提交密钥库、令牌或 DPAPI 文件。
-2. 更新 [AndroidManifest.xml](../android/AndroidManifest.xml) 中的 `versionName` 并递增 `versionCode`。合并到 `main` 后确认 CI 成功。建议限制 `v*` 标签的创建和修改权限。
-3. 从待发布的提交创建并推送与 `versionName` 对应的标签。例如版本 `0.1.2` 使用 `git tag -a v0.1.2 -m "Tag-it 0.1.2"` 和 `git push origin v0.1.2`。
-4. 检查 [Releases](https://github.com/EricSolshkov/Tag-it/releases) 中的三个正式包和 `SHA256SUMS`。可用 `Get-FileHash -Algorithm SHA256 .\Tag-it.apk` 比对 APK 摘要。
-
-标签不匹配、缺少签名材料或任一验证失败都会阻止正式发布。流水线交付到 GitHub Releases，用户自行选择升级时间。它不会连接或重启个人电脑上的服务，也不会更改隧道配置。
+两个 ZIP 输出到 `dist/`。Android 构建会覆盖 `android/Tag-it.apk`，保留旧安装包时请在独立副本中构建。详见 [Android 构建说明](../android/README.md)。

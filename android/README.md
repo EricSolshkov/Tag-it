@@ -1,6 +1,6 @@
 # Tag-it Android
 
-从 [GitHub Releases](https://github.com/EricSolshkov/Tag-it/releases) 获取正式版 `Tag-it.apk`，或按下文自行构建。应用适用于 Android 8.0 及以上，包名 `app.tagit`，只声明联网权限。首次配对需要自己的 HTTPS 网址和设备连接密钥。
+从 [GitHub Actions](https://github.com/EricSolshkov/Tag-it/actions/workflows/ci.yml) 成功的 `main` 构建下载 `apk` 产物，解压得到 `Tag-it.apk`，或按下文自行构建。应用适用于 Android 8.0 及以上，包名 `app.tagit`，只声明联网权限。首次配对需要自己的 HTTPS 网址和设备连接密钥。
 
 覆盖安装需要使用相同的签名证书。若系统提示签名不一致，请先核对安装包来源及证书指纹。卸载旧版会清除配对信息、图片和未上传的草稿。
 
@@ -43,12 +43,12 @@
 | 构建方式 | 签名来源 |
 | --- | --- |
 | 默认本机构建 | 首次在 `%LOCALAPPDATA%\Tag-it\signing` 生成 `tag-it.p12` 和由当前 Windows 用户 DPAPI 保护的 `signing.dpapi`，后续沿用。 |
-| `-CI` | 每次生成临时签名，构建结束后移除临时密钥。仅供验证，无法覆盖正式版安装。 |
-| `-Release` | 从环境变量读取正式签名材料，直接在内存中加载密钥库。缺少任一变量或签名失败都会终止构建。 |
+| `-CI` | 每次生成临时签名，构建结束后移除临时密钥。仅供验证，无法覆盖固定签名版安装。 |
+| `-Release` | 从环境变量读取固定签名材料，直接在内存中加载密钥库。缺少任一变量或签名失败都会终止构建。 |
 
-维护者需为发布任务配置两个 GitHub Actions Secrets。
+维护者在仅允许 `main` 分支的 `android-personal` 环境中配置两个 GitHub Environment Secrets。
 
 - `TAGIT_KEYSTORE_BASE64` 保存 PKCS#12 文件的单行 Base64，私钥别名为 `tag-it`。
 - `TAGIT_KEYSTORE_PASSWORD` 保存密钥库和私钥共用的口令。DPAPI 密文仅供本机使用。
 
-若已发布旧版，请继续使用原证书和私钥。妥善备份签名材料，不要将它们写入仓库、构建产物或日志。发布新版本前同步更新 [AndroidManifest.xml](AndroidManifest.xml) 的 `versionName` 并递增 `versionCode`。
+使用原证书和私钥才能延续现有安装的签名身份。请妥善备份签名材料，不要将它们写入源码、构建产物或日志。`-Release` 只选择签名来源，不创建 GitHub Release。参见[个人更新包说明](../docs/releasing.md)。

@@ -8,6 +8,11 @@ param(
     [switch]$CI,
     [Parameter(ParameterSetName='Release')]
     [switch]$Release,
+    [Parameter(ParameterSetName='Release')]
+    [ValidateRange(1,2100000000)]
+    [int]$VersionCode,
+    [Parameter(ParameterSetName='Release')]
+    [string]$VersionName,
     [Parameter(ParameterSetName='Verify')]
     [switch]$VerifyOnly
 )
@@ -74,7 +79,12 @@ if(-not $VerifyOnly) {
     try {
         Invoke-TagItTool "$Jdk\bin\jar.exe" @('xf',"$Tools\aapt2.jar",'aapt2.exe','NOTICE')
         Invoke-TagItTool "$Build\aapt2.exe" @('compile','--dir',"$Root\res",'-o','res.zip')
-        Invoke-TagItTool "$Build\aapt2.exe" @('link','--manifest',"$Root\AndroidManifest.xml",'-I',$Platform,'--java','gen','-o','base.apk','res.zip')
+        $linkArgs = @('link','--manifest',"$Root\AndroidManifest.xml",'-I',$Platform,'--java','gen','-o','base.apk')
+        if ($VersionCode -or $VersionName) {
+            if (-not ($VersionCode -and $VersionName)) { throw 'Both version overrides are required.' }
+            $linkArgs += @('--replace-version','--version-code',"$VersionCode",'--version-name',$VersionName)
+        }
+        Invoke-TagItTool "$Build\aapt2.exe" ($linkArgs + 'res.zip')
         $Sources = @(Get-ChildItem -Path "$Root\src","$Build\gen" -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
         Invoke-TagItTool "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','--release','8','-classpath',$Platform,'-g:none','-d','classes') + $Sources)
         $CP = "$Build\classes;$Platform"
